@@ -3,107 +3,236 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Servandi, Never Miss a Job (Live Demo)</title>
+<title>Servandi Live Demo | Watch a Missed Call Become a Booked Job</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Play a 60-second simulated text conversation and watch Servandi answer a missed call, qualify the job, and book it on the calendar — automatically, 24/7.">
+<meta name="theme-color" content="#0ea5e9">
+<meta property="og:title" content="Watch a missed call become a booked job | Servandi live demo">
+<meta property="og:description" content="A 60-second interactive demo: a customer calls, no one answers, and Servandi texts back, qualifies the job, and books it. Play it yourself.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://servandi.com/demo.html">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  /* Apply the saved (or system) theme before first paint to avoid a flash. */
+  (function(){
+    try{
+      var t = localStorage.getItem('servandi-theme');
+      if(t !== 'dark' && t !== 'light'){
+        t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    }catch(e){ document.documentElement.setAttribute('data-theme','light'); }
+  })();
+</script>
 <style>
   :root{
-    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
-    --brand:#0ea5e9; --brand-dark:#0369a1; --accent:#14b8a6;
-    --biz:#eef2f7; --cust:#0ea5e9; --ok:#16a34a;
+    /* ===== Servandi design tokens — palette drawn from the logo gradient ===== */
+    --brand:#0ea5e9;        /* logo blue (gradient start) */
+    --accent:#14b8a6;       /* logo teal (gradient end)   */
+    --brand-deep:#036fa5;   /* AA-contrast blue for filled controls & bubbles */
+    --grad:linear-gradient(135deg,var(--brand),var(--accent));          /* decorative marks */
+    --grad-btn:linear-gradient(135deg,#0284c7,#0d9488);                 /* filled buttons/bands */
+    --navy:#07293d;         /* deep petrol for dark bands & footer */
+    --ok:#149a62;
+    --r-lg:22px; --r-md:16px;
+    /* Light theme is the no-JS default; the boot script only ever overrides it. */
+    --page:#f6fafc; --surface:#ffffff; --tint:#e7f5fc;
+    --ink:#0b1c2c; --text2:#3a4a5c; --muted:#50677a;
+    --line:#e2eaf0; --nav:rgba(255,255,255,.88);
+    --link:#036fa5;
+    --grad-text:linear-gradient(90deg,#0284c7,#0d9488);
+    --page-bg:radial-gradient(760px 400px at 10% -8%,rgba(14,165,233,.14),transparent 60%),
+              radial-gradient(760px 400px at 92% -4%,rgba(20,184,166,.13),transparent 60%),
+              linear-gradient(180deg,#eaf7fe 0%,#f6fafc 45%,#fbfdfe 100%);
+    --screen:#f5f7fb; --sys-bg:#e7ebf1; --dots:#c3ccd8;
+    --shadow-card:0 1px 2px rgba(8,42,64,.05);
+    --shadow-lift:0 20px 40px -20px rgba(8,42,64,.28);
+    --shadow-brand:0 12px 26px -10px rgba(14,165,233,.55);
   }
-  *{box-sizing:border-box}
-  body{
-    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--ink); background:linear-gradient(180deg,#e0f2fe 0%,#f1f5f9 40%,#f8fafc 100%);
-    line-height:1.5; -webkit-font-smoothing:antialiased;
+  :root[data-theme="dark"]{
+    --page:#081420; --surface:#0f2230; --tint:#11384a;
+    --ink:#e6f1f8; --text2:#c3d5e1; --muted:#98b0c2;
+    --line:#1d3547; --nav:rgba(8,20,32,.85);
+    --link:#4fc6f1;
+    --grad-text:linear-gradient(90deg,#38bdf8,#2dd4bf);
+    --page-bg:radial-gradient(760px 400px at 10% -8%,rgba(14,165,233,.18),transparent 60%),
+              radial-gradient(760px 400px at 92% -4%,rgba(20,184,166,.16),transparent 60%),
+              linear-gradient(180deg,#0a1e2e 0%,#081420 100%);
+    --screen:#0b141c; --sys-bg:#16222e; --dots:#3d5266;
+    --shadow-card:0 1px 2px rgba(0,0,0,.3);
+    --shadow-lift:0 20px 40px -20px rgba(0,0,0,.6);
+    --shadow-brand:0 12px 26px -10px rgba(14,165,233,.4);
   }
-  .wrap{max-width:960px; margin:0 auto; padding:32px 20px 64px}
-  .badge{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+  /* No-JS dark fallback: same values as [data-theme="dark"], applied only when the
+     boot script never ran (otherwise the attribute always wins via :not()). */
+  @media(prefers-color-scheme:dark){
+    :root:not([data-theme]){
+      --page:#081420; --surface:#0f2230; --tint:#11384a;
+      --ink:#e6f1f8; --text2:#c3d5e1; --muted:#98b0c2;
+      --line:#1d3547; --nav:rgba(8,20,32,.85);
+      --link:#4fc6f1;
+      --grad-text:linear-gradient(90deg,#38bdf8,#2dd4bf);
+      --page-bg:radial-gradient(760px 400px at 10% -8%,rgba(14,165,233,.18),transparent 60%),
+                radial-gradient(760px 400px at 92% -4%,rgba(20,184,166,.16),transparent 60%),
+                linear-gradient(180deg,#0a1e2e 0%,#081420 100%);
+      --screen:#0b141c; --sys-bg:#16222e; --dots:#3d5266;
+      --shadow-card:0 1px 2px rgba(0,0,0,.3);
+      --shadow-lift:0 20px 40px -20px rgba(0,0,0,.6);
+      --shadow-brand:0 12px 26px -10px rgba(14,165,233,.4);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow-x:clip}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--page-bg) var(--page);line-height:1.5;-webkit-font-smoothing:antialiased;
+    transition:background-color .3s,color .3s}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:6px}
+  .topline{height:4px;background:var(--grad)}
+
+  /* HEADER (slim — must not compete with the demo) */
+  .top{background:var(--nav);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .logo{font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;color:var(--ink)}
+  .mark{width:26px;height:26px;border-radius:8px;background:var(--grad);flex-shrink:0;
+    display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;
+    box-shadow:0 4px 10px -3px rgba(14,165,233,.5)}
+  .topright{display:flex;align-items:center;gap:14px}
+  .plink{font-size:14px;font-weight:600;color:var(--muted)}
+  .plink:hover{color:var(--link)}
+  .tbtn{width:44px;height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);
+    cursor:pointer;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
+  main .wrap{padding-top:30px;padding-bottom:64px}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);
     color:var(--muted);font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;letter-spacing:.02em}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-  h1{font-size:clamp(26px,4.5vw,40px);line-height:1.12;margin:16px 0 10px;letter-spacing:-.02em}
-  h1 span{background:linear-gradient(90deg,var(--brand-dark),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+  h1{font-size:clamp(26px,4.5vw,40px);line-height:1.12;margin:16px 0 10px;letter-spacing:-.025em;font-weight:800}
+  h1 span{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{font-size:clamp(15px,2.2vw,18px);color:var(--muted);max-width:620px;margin:0 auto 8px}
   .center{text-align:center}
   .stage{display:grid;grid-template-columns:1fr;gap:28px;margin-top:34px;align-items:start}
   @media(min-width:820px){.stage{grid-template-columns:360px 1fr;gap:40px}}
 
   /* Phone */
-  .phone{width:100%;max-width:360px;margin:0 auto;background:#0b1220;border-radius:38px;padding:12px;
-    box-shadow:0 30px 60px -20px rgba(2,32,71,.45),0 0 0 1px rgba(255,255,255,.04) inset}
-  .screen{background:#f5f7fb;border-radius:28px;overflow:hidden;height:600px;display:flex;flex-direction:column;position:relative}
-  .nbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px 12px;display:flex;align-items:center;gap:11px}
-  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--accent));
+  .phone{width:100%;max-width:360px;margin:0 auto;background:#0b1624;border-radius:38px;padding:12px;
+    box-shadow:0 30px 60px -20px rgba(2,32,71,.5),0 0 0 1px rgba(255,255,255,.06) inset}
+  .screen{background:var(--screen);border-radius:28px;overflow:hidden;height:600px;display:flex;flex-direction:column;position:relative}
+  .nbar{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 16px 12px;display:flex;align-items:center;gap:11px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--grad);
     display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
   .nbar .nm{font-weight:700;font-size:15px;line-height:1.1}
   .nbar .st{font-size:11.5px;color:var(--ok);font-weight:600}
   .thread{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth}
-  .sys{align-self:center;font-size:11.5px;color:var(--muted);background:#e7ebf1;padding:5px 12px;border-radius:999px;
+  @media(prefers-reduced-motion:reduce){.thread{scroll-behavior:auto}}
+  .sys{align-self:center;font-size:11.5px;color:var(--muted);background:var(--sys-bg);padding:5px 12px;border-radius:999px;
     text-align:center;max-width:88%;margin:4px 0}
   .row{display:flex;max-width:82%}
   .row.biz{align-self:flex-start}
   .row.cust{align-self:flex-end;justify-content:flex-end}
   .bubble{padding:9px 13px;border-radius:18px;font-size:14.3px;box-shadow:0 1px 1px rgba(15,23,42,.05)}
-  .biz .bubble{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
-  .cust .bubble{background:var(--cust);color:#fff;border-bottom-right-radius:5px}
+  .biz .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .cust .bubble{background:var(--brand-deep);color:#fff;border-bottom-right-radius:5px}
   .typing .bubble{display:flex;gap:4px;padding:12px 14px}
-  .typing i{width:7px;height:7px;border-radius:50%;background:#c3ccd8;display:inline-block;animation:bob 1.2s infinite}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--dots);display:inline-block;animation:bob 1.2s infinite}
   .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
   @keyframes bob{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
-  .choices{padding:10px 14px 16px;background:linear-gradient(180deg,rgba(245,247,251,0),#f5f7fb 30%);
-    display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-  .choice{background:#fff;border:1.5px solid var(--brand);color:var(--brand-dark);font-weight:600;font-size:13px;
-    padding:8px 13px;border-radius:999px;cursor:pointer;transition:.15s}
-  .choice:hover{background:var(--brand);color:#fff;transform:translateY(-1px)}
-  .restart{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.9);border:1px solid var(--line);
-    border-radius:999px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 10px;cursor:pointer;display:none}
+  @media(prefers-reduced-motion:reduce){.typing i{animation:none}}
+  .choices{padding:8px 14px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .hint{width:100%;text-align:right;font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .choice{background:var(--brand-deep);border:0;color:#fff;font-weight:700;font-size:14px;
+    min-height:44px;padding:11px 17px;border-radius:999px;cursor:pointer;transition:transform .15s,box-shadow .15s;
+    box-shadow:0 6px 14px -6px rgba(14,165,233,.6)}
+  .choice:hover{transform:translateY(-1px);box-shadow:0 9px 18px -6px rgba(14,165,233,.7)}
+  .choice:active{transform:scale(.97)}
+  .restart{position:absolute;top:12px;right:14px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);padding:10px 16px;min-height:44px;cursor:pointer;display:none}
+
+  /* CTA under the phone */
+  .phone-cta{text-align:center;margin-top:20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--grad-btn);color:#fff;font-weight:700;
+    font-size:16px;min-height:48px;padding:13px 28px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;
+    box-shadow:var(--shadow-brand);transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px)}
+  @keyframes ctaPulse{0%{transform:scale(1)}45%{transform:scale(1.05);box-shadow:0 16px 34px -8px rgba(14,165,233,.75)}100%{transform:scale(1)}}
+  .btn.attn{animation:ctaPulse 1.1s ease-in-out 1}
+  @media(prefers-reduced-motion:reduce){.btn.attn{animation:none}}
 
   /* Right column */
-  .panel h2{font-size:22px;margin:2px 0 6px;letter-spacing:-.01em}
+  .panel h2{font-size:22px;margin:2px 0 6px;letter-spacing:-.015em;font-weight:800}
   .panel p.lead{color:var(--muted);margin:0 0 18px}
   .mods{display:flex;flex-direction:column;gap:12px}
-  .mod{display:flex;gap:13px;align-items:flex-start;background:#fff;border:1px solid var(--line);
-    border-radius:14px;padding:13px 15px}
+  .mod{display:flex;gap:13px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:13px 15px;box-shadow:var(--shadow-card)}
   .mod .ic{width:34px;height:34px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-    font-size:17px;background:#e0f2fe}
+    font-size:17px;background:var(--tint)}
   .mod b{font-size:14.5px}.mod div small{color:var(--muted);font-size:12.7px;display:block;margin-top:1px}
-  .stat{margin-top:20px;background:linear-gradient(135deg,#0369a1,#14b8a6);color:#fff;border-radius:16px;padding:18px 20px}
+  .stat{margin-top:20px;background:linear-gradient(135deg,#036fa5,#0d9488);color:#fff;border-radius:var(--r-md);padding:18px 20px;box-shadow:var(--shadow-lift)}
   .stat .big{font-size:27px;font-weight:800;letter-spacing:-.02em}
-  .stat small{opacity:.9;font-size:13px}
+  .stat small{opacity:.92;font-size:13px}
 
-  .cta{margin-top:40px;background:#0b1220;border-radius:22px;padding:34px 26px;text-align:center;color:#fff;
-    box-shadow:0 24px 50px -24px rgba(2,32,71,.5)}
-  .cta h3{font-size:clamp(20px,3vw,27px);margin:0 0 8px;letter-spacing:-.01em}
-  .cta p{color:#9fb3c8;margin:0 auto 20px;max-width:520px;font-size:15px}
-  .btn{display:inline-block;background:linear-gradient(90deg,var(--brand),var(--accent));color:#fff;font-weight:700;
-    font-size:16px;padding:14px 30px;border-radius:999px;text-decoration:none;box-shadow:0 10px 24px -8px rgba(14,165,233,.7)}
+  /* Bottom CTA */
+  .cta{position:relative;overflow:hidden;margin-top:44px;background:linear-gradient(135deg,var(--navy) 0%,#0b3d55 55%,#0f5e63 100%);
+    border-radius:var(--r-lg);padding:36px 26px;text-align:center;color:#fff;box-shadow:var(--shadow-lift)}
+  .cta:before{content:"";position:absolute;inset:0;background:radial-gradient(520px 260px at 85% 115%,rgba(20,184,166,.35),transparent 65%);pointer-events:none}
+  .cta>*{position:relative}
+  .cta h3{font-size:clamp(20px,3vw,27px);margin:0 0 8px;letter-spacing:-.015em;font-weight:800}
+  .cta p{color:#a9cede;margin:0 auto 20px;max-width:520px;font-size:15px}
   .cred{margin-top:22px;font-size:13px;color:var(--muted);text-align:center;line-height:1.7}
   .cred b{color:var(--ink)}
-  .foot{margin-top:8px;font-size:11.5px;color:#94a3b8;text-align:center}
+  .foot{margin-top:8px;font-size:11.5px;color:var(--muted);text-align:center;opacity:.85}
+
+  footer.site{background:var(--navy);color:#b9cfdd;padding:34px 0 30px;text-align:center;font-size:13.5px}
+  footer.site .logo{justify-content:center;color:#fff;margin-bottom:10px}
+  footer.site a.contact{color:#8fe0d3;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  footer.site .copy{margin-top:8px;color:#7d99ac;font-size:12.5px}
 </style>
 </head>
 <body>
+<div class="topline"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Servandi home"><span class="mark" aria-hidden="true">S</span>Servandi</a>
+    <div class="topright">
+      <a class="plink" href="index.html#pricing">Pricing</a>
+      <button class="tbtn" id="themeToggle" type="button" aria-label="Switch theme">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main>
 <div class="wrap">
   <div class="center">
-    <span class="badge"><span class="dot"></span> SERVANDI · INTERACTIVE DEMO</span>
+    <span class="badge"><span class="dot" aria-hidden="true"></span> SERVANDI · INTERACTIVE DEMO</span>
     <h1>Every missed call is a <span>lost job.</span><br>Here's how we catch them all.</h1>
     <p class="sub">This is exactly what <b>your</b> customer experiences the second they can't reach you, answered, qualified, and booked automatically, 24/7. <b>Tap the blue buttons</b> to play the customer.</p>
   </div>
 
   <div class="stage">
     <!-- Phone -->
-    <div class="phone">
-      <div class="screen">
-        <button class="restart" id="restart">↻ Replay</button>
-        <div class="nbar">
-          <div class="avatar">CA</div>
-          <div>
-            <div class="nm">CoolAir HVAC</div>
-            <div class="st">● Answers in seconds</div>
+    <div class="left">
+      <div class="phone">
+        <div class="screen">
+          <button class="restart" id="restart" aria-label="Replay the demo conversation">↻ Replay</button>
+          <div class="nbar">
+            <div class="avatar" aria-hidden="true">CA</div>
+            <div>
+              <div class="nm">CoolAir HVAC</div>
+              <div class="st"><span aria-hidden="true">●</span> Answers in seconds</div>
+            </div>
           </div>
+          <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Simulated text conversation between a customer and CoolAir HVAC">
+            <noscript><div class="sys">The interactive demo needs JavaScript, but everything below works without it — including the booking link.</div></noscript>
+          </div>
+          <div class="choices" id="choices"></div>
         </div>
-        <div class="thread" id="thread"></div>
-        <div class="choices" id="choices"></div>
+      </div>
+      <div class="phone-cta">
+        <a class="btn book" id="ctaTop" href="https://calendly.com/sam_mahmoud" target="_blank" rel="noopener noreferrer">Book a free 15-min demo call →</a>
       </div>
     </div>
 
@@ -112,11 +241,11 @@
       <h2>What just happened (automatically)</h2>
       <p class="lead">No staff. No app for the customer. No lead left waiting. Here's the system working behind that text thread:</p>
       <div class="mods">
-        <div class="mod"><div class="ic">📞</div><div><b>Missed-Call Text-Back</b><small>The instant a call goes unanswered, an AI text goes out, before they call a competitor.</small></div></div>
-        <div class="mod"><div class="ic">⚡</div><div><b>Speed-to-Lead AI</b><small>Replies in seconds and qualifies the job, responding in 5 min vs 30 makes you ~100× more likely to win it.</small></div></div>
-        <div class="mod"><div class="ic">📅</div><div><b>Auto Booking</b><small>Puts the qualified job straight onto your calendar, day or night.</small></div></div>
-        <div class="mod"><div class="ic">⭐</div><div><b>Review Engine</b><small>After the visit, it asks happy customers for a 5-star Google review, more reviews, more calls.</small></div></div>
-        <div class="mod"><div class="ic">🔁</div><div><b>Database Reactivation</b><small>Re-engages old leads and past customers to pull new jobs from a list you already own.</small></div></div>
+        <div class="mod"><div class="ic" aria-hidden="true">📞</div><div><b>Missed-Call Text-Back</b><small>The instant a call goes unanswered, an AI text goes out, before they call a competitor.</small></div></div>
+        <div class="mod"><div class="ic" aria-hidden="true">⚡</div><div><b>Speed-to-Lead AI</b><small>Replies in seconds and qualifies the job, responding in 5 min vs 30 makes you ~100× more likely to win it.</small></div></div>
+        <div class="mod"><div class="ic" aria-hidden="true">📅</div><div><b>Auto Booking</b><small>Puts the qualified job straight onto your calendar, day or night.</small></div></div>
+        <div class="mod"><div class="ic" aria-hidden="true">⭐</div><div><b>Review Engine</b><small>After the visit, it asks happy customers for a 5-star Google review, more reviews, more calls.</small></div></div>
+        <div class="mod"><div class="ic" aria-hidden="true">🔁</div><div><b>Database Reactivation</b><small>Re-engages old leads and past customers to pull new jobs from a list you already own.</small></div></div>
       </div>
       <div class="stat">
         <div class="big">$50k-$200k / year</div>
@@ -129,19 +258,101 @@
   <div class="cta">
     <h3>Want this running for your business?</h3>
     <p>We'll set up your own "Never Miss a Job" system, live in about a week, so you stop paying for leads that slip away.</p>
-    <a class="btn" href="#" id="ctaBtn">Book a free 15-min demo call →</a>
+    <a class="btn book" id="ctaBtn" href="https://calendly.com/sam_mahmoud" target="_blank" rel="noopener noreferrer">Book a free 15-min demo call →</a>
   </div>
   <div class="cred">
     Powered by <b>Servandi</b>, the AI front desk for home-service businesses
   </div>
   <div class="foot">Demo conversation is a simulation for illustration. Your live system uses real SMS, your calendar, and your business info.</div>
 </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="logo"><span class="mark" aria-hidden="true">S</span>Servandi</div>
+    The AI front desk for home-service businesses.<br>
+    <span aria-hidden="true">📧</span> <a class="contact" href="mailto:sam@getservandi.com">sam@getservandi.com</a>
+    <div class="copy">© 2026 Servandi. All rights reserved.</div>
+  </div>
+</footer>
 
 <script>
+/* ====== EDIT THESE WHEN THE LINKS CHANGE ====== */
+const BOOKING_LINK  = "https://calendly.com/sam_mahmoud";
+const CONTACT_EMAIL = "sam@getservandi.com";
+/* Cloudflare Web Analytics site token (dashboard → Analytics → Web Analytics).
+   Analytics stays off until you paste the real token below. */
+const CF_ANALYTICS_TOKEN = "PASTE_CLOUDFLARE_TOKEN_HERE";
+/* ============================================== */
+
 (function(){
+  /* Theme toggle — persists to localStorage; the boot script in <head> applies it before paint. */
+  var tbtn = document.getElementById('themeToggle');
+  function paintTheme(t){
+    tbtn.textContent = (t === 'dark') ? '☀️' : '🌙';
+    tbtn.setAttribute('aria-label', (t === 'dark') ? 'Switch to light theme' : 'Switch to dark theme');
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.content = (t === 'dark') ? '#081420' : '#0ea5e9';
+  }
+  paintTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  tbtn.addEventListener('click', function(){
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    try{ localStorage.setItem('servandi-theme', t); }catch(e){}
+    paintTheme(t);
+  });
+
+  /* Append incoming utm_* params to the booking link so Calendly bookings can be
+     attributed to the campaign that produced them. Params already on the link win. */
+  function withUTM(url){
+    try{
+      var incoming = new URLSearchParams(location.search);
+      var u = new URL(url, location.href);
+      incoming.forEach(function(v,k){
+        if(/^utm_/i.test(k) && !u.searchParams.has(k)) u.searchParams.set(k,v);
+      });
+      return u.toString();
+    }catch(e){ return url; }
+  }
+
+  var cfBeaconLoaded = false;
+  if(CF_ANALYTICS_TOKEN && CF_ANALYTICS_TOKEN.indexOf('PASTE_') !== 0){
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', JSON.stringify({token: CF_ANALYTICS_TOKEN, spa: true}));
+    document.head.appendChild(s);
+    cfBeaconLoaded = true;
+  }
+
+  /* Cloudflare Web Analytics has no custom-event API, so record CTA clicks as a
+     virtual page view (?event=...) through its SPA hook, then restore the URL.
+     Costs one duplicate history entry per tracked click, so it only runs when
+     the beacon is actually installed. */
+  function trackEvent(name){
+    if(!cfBeaconLoaded) return;
+    try{
+      var restore = location.pathname + location.search + location.hash;
+      history.pushState({}, '', location.pathname + '?event=' + name);
+      history.replaceState({}, '', restore);
+    }catch(e){}
+  }
+
+  var bookingHref = withUTM(BOOKING_LINK);
+  [].forEach.call(document.querySelectorAll('a.book'), function(a){
+    a.href = bookingHref;
+    a.addEventListener('click', function(){ trackEvent('cta-book'); });
+  });
+  [].forEach.call(document.querySelectorAll('a.contact'), function(a){
+    a.href = 'mailto:' + CONTACT_EMAIL;
+    a.textContent = CONTACT_EMAIL;
+  });
+
+  /* ================= Demo simulation ================= */
   var thread=document.getElementById('thread'),
       choicesEl=document.getElementById('choices'),
-      restartBtn=document.getElementById('restart');
+      restartBtn=document.getElementById('restart'),
+      ctaTop=document.getElementById('ctaTop');
 
   // Conversation flow. Each step: {who, text} OR {sys} OR {choices:[{label, branch}]}
   var flows={
@@ -170,6 +381,7 @@
       {choices:[{label:"It's 78701", branch:'zip'}]}
     ],
     zip:[
+      {who:'cust', text:"It's 78701"},
       {who:'biz', text:"Perfect, we cover 78701 ✅ I have two openings: today 4-6 PM, or tomorrow 9-11 AM. Which works better?"},
       {choices:[
         {label:"Today 4-6 PM please", branch:'book'},
@@ -200,8 +412,10 @@
   }
   function showChoices(list){
     choicesEl.innerHTML='';
+    choicesEl.appendChild(el('hint','Tap a reply to continue 👇'));
     list.forEach(function(c){
-      var btn=el('choice',c.label);
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='choice';btn.textContent=c.label;
       btn.onclick=function(){choicesEl.innerHTML='';run(flows[c.branch]);};
       choicesEl.appendChild(btn);
     });
@@ -210,10 +424,16 @@
   function run(steps,i){
     i=i||0;
     if(i>=steps.length) return;
-    var step=steps[i], delay=520;
+    var step=steps[i];
     if(step.sys){ addSys(step.sys); timers.push(setTimeout(function(){run(steps,i+1);},700)); return; }
     if(step.choices){ showChoices(step.choices); return; }
-    if(step.done){ restartBtn.style.display='block'; return; }
+    if(step.done){
+      restartBtn.style.display='block';
+      /* Demo just finished — draw the eye to the CTA under the phone with one gentle
+         pulse. The CSS skips the animation under prefers-reduced-motion. */
+      if(ctaTop){ ctaTop.classList.remove('attn'); void ctaTop.offsetWidth; ctaTop.classList.add('attn'); }
+      return;
+    }
     // message with typing indicator
     var t=typing(step.who);
     timers.push(setTimeout(function(){
@@ -224,11 +444,10 @@
 
   function start(){
     clearTimers(); thread.innerHTML=''; choicesEl.innerHTML=''; restartBtn.style.display='none';
+    if(ctaTop) ctaTop.classList.remove('attn');
     timers.push(setTimeout(function(){run(flows.start);},300));
   }
   restartBtn.onclick=start;
-  document.getElementById('ctaBtn').onclick=function(e){e.preventDefault();
-    this.textContent="This button becomes your real booking link ✔"; };
   start();
 })();
 </script>
